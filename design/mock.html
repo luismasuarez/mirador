@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>mirador · visual contract 120×34</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#0f1216; --panel2:#12161b; --line:#1d222a;
+    --text:#e8eaf0; --muted:#8d95a5; --dim:#5c6474;
+    --accent:#8b9dff; --accent-soft:rgba(139,157,255,.13);
+    --add:#4ade80; --mod:#f0b354; --del:#f07070; --chip:#171b22;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#060709;padding:24px 28px;font-family:"JetBrainsMono Nerd Font","JetBrains Mono",ui-monospace,monospace}
+  .frame{margin-bottom:22px}
+  .label{color:#4a5160;font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px 1px}
+
+  /* 120 x 34 cells, font-size == line-height: honest terminal grid */
+  .term{
+    position:relative;width:120ch;background:var(--bg);color:var(--text);
+    font-size:13px;line-height:13px;border:1px solid var(--line);border-radius:8px;
+    overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);
+  }
+  .row{display:flex;align-items:center;height:13px;padding:0 2ch;white-space:pre;font-size:13px}
+  .r0{background:linear-gradient(180deg,#0e1115,#0b0d10)}
+  .grow{flex:1}
+  .rule{height:13px;padding:0;white-space:pre;font-size:13px;color:var(--line);overflow:hidden}
+  .rule .on{color:var(--accent)}
+  .logo{color:var(--accent);font-weight:700}
+  .path{color:var(--muted)}
+  .chip{background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11px;color:var(--muted)}
+  .chip b{color:#cdd3df;font-weight:600}
+  .tabs{gap:2.2ch;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .tab.on{color:var(--text);font-weight:700}
+  .cnt{color:var(--accent);margin-left:.5ch}
+  .hint{color:var(--dim);font-size:11px;letter-spacing:.04em}
+
+  .body{display:flex;height:calc(26 * 13px)}
+  .tree{width:44ch;overflow:hidden}
+  .vsep{width:1ch;flex:none;color:var(--line);font-size:13px;line-height:13px;overflow:hidden;white-space:pre}
+  .pane{flex:1;overflow:hidden}
+  .ln{display:flex;align-items:center;height:13px;padding:0 2ch;font-size:13px}
+  .ln.sel{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+  .chev{display:inline-block;width:1ch;color:var(--dim)}
+  .ico{display:inline-block;width:2ch;text-align:center;margin-right:1ch;color:#5c6474}
+  .ico.on{color:var(--accent)} .ico.add{color:var(--add)}
+  .name{color:#c9ced9}
+  .name.dir{color:#e8eaf0;font-weight:700}
+  .name.dim{color:var(--muted)}
+  .mark{margin-left:auto;font-size:10px;padding-right:.6ch}
+  .m-mod{color:var(--mod)} .m-add{color:var(--add)} .m-del{color:var(--del)}
+
+  .cl{display:flex;height:13px;font-size:13px;padding-left:2ch}
+  .no{width:5ch;color:#454d5b;text-align:right;padding-right:1.4ch;flex:none}
+  .kw{color:#c792ea} .fn{color:#82aaff} .str{color:#c3e88d} .ty{color:#ffcb6b} .cm{color:#4a5260;font-style:italic}
+  .bar{border-top:1px solid var(--line);background:var(--panel);font-size:11px;height:13px}
+  .key{border:1px solid #262c36;border-radius:3px;padding:0 5px;color:#b6bdca;background:#14181e;font-size:10px}
+  .kg{display:flex;align-items:center;gap:.8ch}
+  .st-mod{color:var(--mod)} .st-add{color:var(--add)}
+
+  .veil{position:absolute;inset:0;background:rgba(5,6,8,.62)}
+  .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66ch;
+    background:var(--panel2);border:1px solid #2a313c;border-radius:7px;overflow:hidden;
+    box-shadow:0 22px 60px rgba(0,0,0,.7)}
+  .mhead{display:flex;align-items:center;height:13px;padding:0 1.4ch;gap:1.2ch;border-bottom:1px solid var(--line);font-size:12px}
+  .mtitle{color:var(--text);font-weight:700}
+  .mcount{color:var(--muted);font-size:11px}
+  .msec{padding:5px 1.4ch 2px;color:var(--dim);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+  .frow{display:flex;align-items:center;height:13px;padding:0 1.4ch;font-size:12px;gap:1ch}
+  .frow.cur{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+  .g{width:1.2ch;font-weight:700}
+  .fp .d{color:var(--muted)}
+  .fst{margin-left:auto;font-size:10px;color:var(--muted)}
+  .mfoot{display:flex;align-items:center;height:13px;padding:0 1.4ch;border-top:1px solid var(--line);gap:1.4ch;font-size:10px;color:var(--muted);background:#10141a}
+
+  .dhead{display:flex;align-items:center;height:13px;padding:0 2ch;gap:1.4ch;border-bottom:1px solid var(--line);background:var(--panel);font-size:13px}
+  .plus{color:var(--add)} .minus{color:var(--del)} .stat{margin-left:auto;font-size:11px;color:var(--muted)}
+  .hunk{background:#101720;color:#65738a}
+  .a{background:rgba(74,222,128,.07)} .d{background:rgba(240,112,112,.07)}
+  .a .no,.d .no{color:#485262}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ A · FILES ══════════════ -->
+<section class="frame">
+  <div class="label">A · archivos — 120×34</div>
+  <div class="term">
+    <div class="row r0">
+      <span class="logo">◆ mirador</span><span class="path">&nbsp;&nbsp;~/dev/active/atalaya</span>
+      <span class="grow"></span>
+      <span class="chip">⎇&nbsp;<b>feat/scheduler</b></span><span>&nbsp;</span>
+      <span class="chip">↑2 ↓1</span><span>&nbsp;</span>
+      <span class="chip"><span class="m-mod">● 3</span></span>
+    </div>
+
+    <div class="row tabs">
+      <span class="tab on">archivos</span><span class="tab">git<span class="cnt">3</span></span><span class="tab">historial</span>
+      <span class="grow"></span><span class="hint">⌘k buscar</span><span class="hint">&nbsp;&nbsp;?&nbsp;ayuda</span>
+    </div>
+    <div class="rule" data-split="44" data-accent="8"></div>
+
+    <div class="body">
+      <div class="tree">
+        <div class="ln" style="padding-left:2ch"><span class="chev">▾</span><span class="ico">&#xF07B;</span><span class="name dir">src</span></div>
+        <div class="ln" style="padding-left:4ch"><span class="chev">▾</span><span class="ico">&#xF07B;</span><span class="name dir">components</span></div>
+        <div class="ln" style="padding-left:6ch"><span class="chev"> </span><span class="ico">&#xE7A8;</span><span class="name dim">button.rs</span></div>
+        <div class="ln" style="padding-left:6ch"><span class="chev"> </span><span class="ico">&#xE7A8;</span><span class="name dim">panel.rs</span></div>
+        <div class="ln" style="padding-left:4ch"><span class="chev"> </span><span class="ico">&#xE7A8;</span><span class="name dim">main.rs</span></div>
+        <div class="ln sel" style="padding-left:4ch"><span class="chev"> </span><span class="ico" style="color:#8b9dff">&#xE7A8;</span><span class="name">app.rs</span><span class="mark m-mod">M</span></div>
+        <div class="ln" style="padding-left:4ch"><span class="chev"> </span><span class="ico" style="color:#4ade80">&#xE7A8;</span><span class="name">scheduler.rs</span><span class="mark m-add">A</span></div>
+        <div class="ln" style="padding-left:2ch"><span class="chev">▸</span><span class="ico">&#xF07B;</span><span class="name dir">docs</span></div>
+        <div class="ln" style="padding-left:2ch"><span class="chev">▸</span><span class="ico">&#xF07B;</span><span class="name dir">assets</span></div>
+        <div class="ln" style="padding-left:2ch"><span class="chev"> </span><span class="ico">&#xE615;</span><span class="name dim">Cargo.toml</span><span class="mark m-mod">M</span></div>
+        <div class="ln" style="padding-left:2ch"><span class="chev"> </span><span class="ico">&#xF0F6;</span><span class="name dim">.gitignore</span></div>
+        <div class="ln" style="padding-left:2ch"><span class="chev"> </span><span class="ico">&#xF48A;</span><span class="name dim">README.md</span></div>
+      </div>
+      <div class="vsep" data-rows="26"></div>
+      <div class="pane">
+        <div class="cl"><span class="no">1</span><span><span class="kw">use</span> std::io;</span></div>
+        <div class="cl"><span class="no">2</span><span><span class="kw">use</span> crate::scheduler::<span class="ty">Scheduler</span>;</span></div>
+        <div class="cl"><span class="no">3</span><span> </span></div>
+        <div class="cl"><span class="no">4</span><span><span class="cm">/// Main application state.</span></span></div>
+        <div class="cl"><span class="no">5</span><span><span class="kw">pub struct</span> <span class="ty">App</span> {</span></div>
+        <div class="cl"><span class="no">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;scheduler: <span class="ty">Scheduler</span>,</span></div>
+        <div class="cl"><span class="no">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;pub running: <span class="ty">bool</span>,</span></div>
+        <div class="cl"><span class="no">8</span><span>}</span></div>
+        <div class="cl"><span class="no">9</span><span> </span></div>
+        <div class="cl"><span class="no">10</span><span><span class="kw">impl</span> <span class="ty">App</span> {</span></div>
+        <div class="cl"><span class="no">11</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">pub fn</span> <span class="fn">new</span>() -&gt; <span class="ty">Self</span> {</span></div>
+        <div class="cl"><span class="no">12</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Self</span> {</span></div>
+        <div class="cl"><span class="no">13</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scheduler: <span class="ty">Scheduler</span>::<span class="fn">default</span>(),</span></div>
+        <div class="cl"><span class="no">14</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;running: <span class="kw">true</span>,</span></div>
+        <div class="cl"><span class="no">15</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+        <div class="cl"><span class="no">16</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+        <div class="cl"><span class="no">17</span><span> </span></div>
+        <div class="cl"><span class="no">18</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">pub fn</span> <span class="fn">tick</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="ty">io::Result</span>&lt;()&gt; {</span></div>
+        <div class="cl"><span class="no">19</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">self</span>.scheduler.<span class="fn">poll</span>()?;</span></div>
+        <div class="cl"><span class="no">20</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ty">Ok</span>(())</span></div>
+        <div class="cl"><span class="no">21</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+        <div class="cl"><span class="no">22</span><span>}</span></div>
+      </div>
+    </div>
+
+    <div class="row bar">
+      <span><b style="color:#c8cdd8">app.rs</b></span><span>&nbsp;&nbsp;·&nbsp;&nbsp;rust&nbsp;&nbsp;·&nbsp;&nbsp;128 líneas&nbsp;&nbsp;·&nbsp;&nbsp;<span class="st-mod">2 sin stage</span></span>
+      <span class="grow"></span><span class="hint">utf-8&nbsp;&nbsp;·&nbsp;&nbsp;lf</span>
+    </div>
+    <div class="row bar" style="border-top:none;gap:2.2ch">
+      <span class="kg"><span class="key">↵</span>abrir</span>
+      <span class="kg"><span class="key">^⇧G</span>cambios</span>
+      <span class="kg"><span class="key">tab</span>sección</span>
+      <span class="kg"><span class="key">/</span>filtrar</span>
+      <span class="kg"><span class="key">t</span>tema</span>
+      <span class="grow"></span><span class="hint">esc atrás</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ B · MODAL ══════════════ -->
+<section class="frame">
+  <div class="label">B · ctrl+shift+g — cambios</div>
+  <div class="term">
+    <div class="row r0" style="opacity:.5">
+      <span class="logo">◆ mirador</span><span class="path">&nbsp;&nbsp;~/dev/active/atalaya</span>
+      <span class="grow"></span><span class="chip">⎇ feat/scheduler</span>
+    </div>
+    <div class="row tabs" style="opacity:.5">
+      <span class="tab on">archivos</span><span class="tab">git<span class="cnt">3</span></span><span class="tab">historial</span>
+    </div>
+    <div class="rule" style="opacity:.4" data-split="44" data-accent="8"></div>
+    <div class="body" style="opacity:.45">
+      <div class="tree">
+        <div class="ln"><span class="ind">▾</span><span class="dot" style="background:#5b6474"></span><span class="name dir">src</span></div>
+        <div class="ln"><span class="ind" style="margin-left:1.4ch">·</span><span class="dot" style="background:#3f4754"></span><span class="name dim">main.rs</span></div>
+        <div class="ln"><span class="ind" style="margin-left:1.4ch">·</span><span class="dot" style="background:#3f4754"></span><span class="name dim">app.rs</span></div>
+        <div class="ln"><span class="ind" style="margin-left:1.4ch">·</span><span class="dot" style="background:#3f4754"></span><span class="name dim">scheduler.rs</span></div>
+        <div class="ln"><span class="ind">▸</span><span class="dot" style="background:#5b6474"></span><span class="name dir">docs</span></div>
+      </div>
+      <div class="vsep" data-rows="26" style="opacity:.45"></div>
+      <div class="pane"><div class="cl"><span class="no">1</span><span></span></div></div>
+    </div>
+    <div class="row bar" style="opacity:.45"><span>app.rs</span><span class="grow"></span><span class="hint">utf-8 · lf</span></div>
+    <div class="row bar" style="border-top:none;opacity:.45"><span class="key">↵</span><span>&nbsp;abrir</span><span class="grow"></span></div>
+
+    <div class="veil"></div>
+
+    <div class="modal">
+      <div class="mhead">
+        <span class="mtitle">Cambios</span>
+        <span class="mcount">3 archivos&nbsp;&nbsp;·&nbsp;&nbsp;<span class="plus">+48</span> <span class="minus">−12</span></span>
+        <span class="grow"></span>
+        <span class="hint">esc</span>
+      </div>
+
+      <div class="msec">sin stage · 2</div>
+      <div class="frow cur"><span class="g m-mod">M</span><span class="fp"><span class="d">src/</span>app.rs</span><span class="fst">+32 −12</span></div>
+      <div class="frow"><span class="g m-add">A</span><span class="fp"><span class="d">src/</span>scheduler.rs</span><span class="fst">+16 −0</span></div>
+
+      <div class="msec">sin seguimiento · 1</div>
+      <div class="frow"><span class="g m-add">?</span><span class="fp"><span class="d">docs/</span>architecture.md</span><span class="fst">nuevo</span></div>
+
+      <div class="mfoot">
+        <span class="key">↑↓</span><span>mover</span>
+        <span class="key">↵</span><span>ver diff</span>
+        <span class="key">s</span><span>stage</span>
+        <span class="grow"></span><span>2 de 3</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ C · DIFF ══════════════ -->
+<section class="frame">
+  <div class="label">C · diff — src/app.rs</div>
+  <div class="term">
+    <div class="row r0">
+      <span class="logo">◆ mirador</span><span class="path">&nbsp;&nbsp;~/dev/active/atalaya</span>
+      <span class="grow"></span><span class="chip">⎇ feat/scheduler</span>
+    </div>
+    <div class="row tabs">
+      <span class="tab">archivos</span><span class="tab on">git<span class="cnt">3</span></span><span class="tab">historial</span>
+      <span class="grow"></span><span class="hint">^⇧G&nbsp;cambiar archivo</span>
+    </div>
+    <div class="rule" data-split="0"></div>
+
+    <div class="dhead">
+      <span style="color:#e8eaf0;font-weight:700">src/app.rs</span>
+      <span class="hint">modificado · sin stage</span>
+      <span class="stat"><span class="plus">+32</span> <span class="minus">−12</span></span>
+    </div>
+
+    <div style="height:calc(22*13px)">
+      <div class="cl"><span class="no">14</span><span> </span></div>
+      <div class="cl"><span class="no">15</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">pub fn</span> <span class="fn">new</span>() -&gt; <span class="ty">Self</span> {</span></div>
+      <div class="cl"><span class="no">16</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Self</span> {</span></div>
+      <div class="cl d"><span class="no">17</span><span><span class="m-del">−</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scheduler: <span class="ty">Scheduler</span>::<span class="fn">new</span>(),</span></div>
+      <div class="cl a"><span class="no">17</span><span><span class="m-add">+</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scheduler: <span class="ty">Scheduler</span>::<span class="fn">from_env</span>()?,</span></div>
+      <div class="cl"><span class="no">18</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;running: <span class="kw">true</span>,</span></div>
+      <div class="cl"><span class="no">19</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+      <div class="cl"><span class="no">20</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+      <div class="cl hunk"><span class="no">···</span><span>&nbsp;@@ -34,7 +34,12 @@ impl App</span></div>
+      <div class="cl"><span class="no">34</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">pub fn</span> <span class="fn">tick</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="ty">io::Result</span>&lt;()&gt; {</span></div>
+      <div class="cl d"><span class="no">35</span><span><span class="m-del">−</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">self</span>.scheduler.<span class="fn">poll</span>()?;</span></div>
+      <div class="cl a"><span class="no">35</span><span><span class="m-add">+</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if let</span> <span class="ty">Some</span>(job) = <span class="kw">self</span>.scheduler.<span class="fn">next_job</span>() {</span></div>
+      <div class="cl a"><span class="no">36</span><span><span class="m-add">+</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">self</span>.<span class="fn">dispatch</span>(job)?;</span></div>
+      <div class="cl a"><span class="no">37</span><span><span class="m-add">+</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+      <div class="cl"><span class="no">38</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ty">Ok</span>(())</span></div>
+      <div class="cl"><span class="no">39</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+      <div class="cl"><span class="no">40</span><span> </span></div>
+      <div class="cl"><span class="no">41</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">fn</span> <span class="fn">dispatch</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>, job: <span class="ty">Job</span>) -&gt; <span class="ty">io::Result</span>&lt;()&gt; {</span></div>
+      <div class="cl"><span class="no">42</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;todo!()</span></div>
+      <div class="cl"><span class="no">43</span><span>&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+      <div class="cl"><span class="no">44</span><span>}</span></div>
+    </div>
+
+    <div class="row bar">
+      <span><b style="color:#c8cdd8">src/app.rs</b></span><span>&nbsp;&nbsp;·&nbsp;&nbsp;hunk 2 de 4&nbsp;&nbsp;·&nbsp;&nbsp;12%</span>
+      <span class="grow"></span><span class="hint">luisma · hace 2 h</span>
+    </div>
+    <div class="row bar" style="border-top:none;gap:2.2ch">
+      <span class="kg"><span class="key">↑↓</span>scroll</span>
+      <span class="kg"><span class="key">]</span><span class="key">[</span>hunk</span>
+      <span class="kg"><span class="key">e</span>editor</span>
+      <span class="grow"></span>
+      <span class="kg"><span class="key">esc</span>archivos</span>
+    </div>
+  </div>
+</section>
+
+<script>
+function paint() {
+  document.querySelectorAll('.vsep').forEach(el => {
+    el.textContent = '│'.repeat(+el.dataset.rows || 26);
+  });
+  document.querySelectorAll('.rule').forEach(el => {
+    const term = el.closest('.term');
+    const tr = term.getBoundingClientRect();
+    const cell = tr.width / 120;
+    const split = +el.dataset.split || 0;
+    const tab = term.querySelector('.tab.on');
+    let start = 2, len = 0;
+    if (tab) {
+      const r = tab.getBoundingClientRect();
+      start = Math.round((r.left - tr.left) / cell);
+      len = Math.round(r.width / cell);
+    }
+    const dash = (n) => '─'.repeat(Math.max(0, n));
+    let html = dash(start) + '<span style="color:var(--accent)">' + '━'.repeat(Math.max(0, len)) + '</span>';
+    if (split > 0) {
+      html += '<span style="color:var(--line)">' + dash(split - start - len) + '</span>┬<span style="color:var(--line)">' + dash(120 - split - 1) + '</span>';
+    } else {
+      html += '<span style="color:var(--line)">' + dash(120 - start - len) + '</span>';
+    }
+    el.innerHTML = html;
+  });
+}
+paint();
+window.addEventListener('resize', paint);
+</script>
+
+</body>
+</html>
