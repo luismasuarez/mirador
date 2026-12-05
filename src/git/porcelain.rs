@@ -178,7 +178,7 @@ pub fn merge_numstat(changes: &mut [Change], numstat: &str) {
                 let new_path = tokens[i + 2].trim();
                 if let (Some(a), Some(d)) = (add, del) {
                     for c in changes.iter_mut() {
-                        if c.path == std::path::PathBuf::from(new_path) {
+                        if c.path == *new_path {
                             c.stat = Some((a, d));
                         }
                     }
@@ -189,7 +189,7 @@ pub fn merge_numstat(changes: &mut [Change], numstat: &str) {
         } else {
             if let (Some(a), Some(d)) = (add, del) {
                 for c in changes.iter_mut() {
-                    if c.path == std::path::PathBuf::from(path_field) {
+                    if c.path == *path_field {
                         c.stat = Some((a, d));
                     }
                 }

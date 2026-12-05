@@ -117,7 +117,7 @@ pub fn fetch_diff(root: &Path, path: &Path, staged: bool) -> (Option<crate::app:
     args.push(&path_str);
     match run_git_timeout(root, &args, Duration::from_secs(10)) {
         Ok(out) => {
-            let doc = crate::git::diff::parse(&out, &path.to_path_buf(), staged);
+            let doc = crate::git::diff::parse(&out, path, staged);
             (Some(doc), None)
         }
         Err(e) => (None, Some(e)),

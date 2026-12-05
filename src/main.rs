@@ -75,16 +75,14 @@ fn run(terminal: &mut ratatui::DefaultTerminal, app: &mut App) -> std::io::Resul
         } else {
             std::time::Duration::from_millis(250)
         };
-        if event::poll(timeout)? {
-            if let Event::Key(k) = event::read()? {
-                if k.kind == KeyEventKind::Press {
+        if event::poll(timeout)?
+            && let Event::Key(k) = event::read()?
+                && k.kind == KeyEventKind::Press {
                     if app.trace_keys {
                         eprintln!("KEY {:?}", k);
                     }
                     app.on_key(k);
                 }
-            }
-        }
     }
     Ok(())
 }

@@ -12,11 +12,10 @@ use ratatui::crossterm::event::{
 use ratatui::crossterm::cursor::Show;
 
 pub fn truecolor_supported() -> bool {
-    if let Ok(v) = std::env::var("COLORTERM") {
-        if v == "truecolor" || v == "24bit" {
+    if let Ok(v) = std::env::var("COLORTERM")
+        && (v == "truecolor" || v == "24bit") {
             return true;
         }
-    }
     if let Ok(term) = std::env::var("TERM") {
         let t = term.to_ascii_lowercase();
         for hint in ["kitty", "ghostty", "wezterm", "direct", "truecolor", "alacritty"] {

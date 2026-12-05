@@ -608,7 +608,7 @@ fn draw_modal(frame: &mut Frame, area: Rect, app: &App, t: &Theme) {
     use ratatui::widgets::Clear;
     let ease = if app.modal_t > 0.0 { app.modal_t } else { 1.0 };
     let h = (14.0 * ease).max(3.0) as u16;
-    let w = ((area.width as f32 * 0.55).max(40.0).min(70.0)) as u16;
+    let w = (area.width as f32 * 0.55).clamp(40.0, 70.0) as u16;
     let modal_area = centered(area, w, h);
 
     frame.render_widget(Clear, modal_area);

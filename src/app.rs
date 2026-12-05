@@ -648,7 +648,7 @@ impl App {
         let changes_triggered = (code == KeyCode::Char('G') && ctrl)
             || (code == KeyCode::Char('g') && ctrl && shift)
             || (code == KeyCode::Char('g') && ctrl)
-            || self.changes_key.map_or(false, |k| k.matches(code, mods));
+            || self.changes_key.is_some_and(|k| k.matches(code, mods));
         if changes_triggered {
             self.toggle_modal();
             return;
@@ -758,11 +758,10 @@ impl App {
                     KeyCode::Down | KeyCode::Char('j') => self.move_cursor(1),
                     KeyCode::Enter | KeyCode::Right => self.open_current(),
                     KeyCode::Left | KeyCode::Esc => {
-                        if let Some(n) = self.nodes.get(self.cursor) {
-                            if n.is_dir && self.expanded.contains(&n.path) {
+                        if let Some(n) = self.nodes.get(self.cursor)
+                            && n.is_dir && self.expanded.contains(&n.path) {
                                 self.toggle_expand();
                             }
-                        }
                     }
                     _ => {}
                 }

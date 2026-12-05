@@ -2,21 +2,19 @@
 
 use crate::app::{DiffDoc, DiffLine, Hunk};
 
-pub fn parse(text: &str, path: &std::path::PathBuf, staged: bool) -> DiffDoc {
+pub fn parse(text: &str, path: &std::path::Path, staged: bool) -> DiffDoc {
     let mut hunks = Vec::new();
     let mut current_hunk: Option<Hunk> = None;
     let mut old_line: u32 = 0;
     let mut new_line: u32 = 0;
     let mut truncated = false;
     const MAX_LINES: usize = 4000;
-    let mut total_lines = 0;
 
-    for raw in text.lines() {
-        if total_lines > MAX_LINES {
+    for (idx, raw) in text.lines().enumerate() {
+        if idx > MAX_LINES {
             truncated = true;
             break;
         }
-        total_lines += 1;
 
         if raw.starts_with("@@") {
             // @@ -a,b +c,d @@ optional context
@@ -46,15 +44,14 @@ pub fn parse(text: &str, path: &std::path::PathBuf, staged: bool) -> DiffDoc {
             || raw.starts_with("Binary files")
         {
             // skip meta lines
-            if raw.starts_with("Binary files") {
-                if let Some(h) = current_hunk.as_mut() {
+            if raw.starts_with("Binary files")
+                && let Some(h) = current_hunk.as_mut() {
                     h.lines.push(DiffLine::Context {
                         old: 0,
                         new: 0,
                         text: raw.to_string(),
                     });
                 }
-            }
         } else if let Some(h) = current_hunk.as_mut() {
             if let Some(rest) = raw.strip_prefix('+') {
                 h.lines.push(DiffLine::Add {
@@ -92,7 +89,7 @@ pub fn parse(text: &str, path: &std::path::PathBuf, staged: bool) -> DiffDoc {
     }
 
     DiffDoc {
-        path: path.clone(),
+        path: path.to_path_buf(),
         staged,
         hunks,
         truncated,
